@@ -1,0 +1,46 @@
+[Unit]
+Description=WAN watchdog (CPE TIM FWA) — solo osservazione
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/usr/local/sbin/wan-watchdog.sh
+# Nessuna azione correttiva: il servizio misura, registra e accoda notifiche.
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/local/sbin/wan-watchdog.sh --once
+SyslogIdentifier=wan-watchdog
+# Il caso peggiore misurato (sonde + un flush Telegram) resta sotto 40 s.
+# 45 s lascia margine senza permettere un ciclo doppio (timer a 60 s).
+TimeoutStartSec=45
+TimeoutStopSec=5
+Restart=no
+
+# Hardening: codice in /usr/local/sbin fuori dal bind mount del container.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+UMask=0077
+# Scritture consentite solo per stato, coda e log.
+ReadWritePaths=/var/lib/wan-watchdog /var/log
+StateDirectory=wan-watchdog
+StateDirectoryMode=0700
+# ping senza file capability richiede CAP_NET_RAW; il resto non serve.
+CapabilityBoundingSet=CAP_NET_RAW
+AmbientCapabilities=CAP_NET_RAW
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+IOSchedulingClass=idle

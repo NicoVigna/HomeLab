@@ -1,0 +1,44 @@
+# Produzione sul Server Debian (192.168.1.40).
+# Deploy: copiare questo file in /srv/homelab-dashboard/docker-compose.yml ed eseguire
+# `docker compose up -d`. Nessun `build:`: l'immagine arriva già costruita altrove.
+services:
+  dashboard:
+    image: homelab-dashboard:1.0.2
+    container_name: homelab-dashboard
+    restart: unless-stopped
+    env_file: /srv/homelab-dashboard/secrets/secrets.env
+    user: "10001:10001"
+    group_add: ["989"]          # gid del gruppo docker sull'host
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      # Docker del Debian: il flag :ro sul socket Unix non limita le chiamate HTTP
+      # all'API Docker (la sola lettura per container e log è applicativa lato app).
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # wrapper di power + wol_raw.py (copia sanificata in /srv/homelab-dashboard/bin)
+      - /srv/homelab-dashboard/bin:/opt/data/bin:ro
+      - /srv/homelab-dashboard/ssh/id_ed25519:/home/app/.ssh/id_ed25519:ro
+      - /srv/homelab-dashboard/ssh/known_hosts:/home/app/.ssh/known_hosts:ro
+      - /srv/homelab-dashboard/ssh/config:/home/app/.ssh/config:ro
+      - hd_data:/data
+    networks: [npm_default]
+    expose: ["8000"]            # nessuna porta pubblicata: raggiungibile solo da NPM
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  hd_data:
+
+networks:
+  npm_default:
+    external: true

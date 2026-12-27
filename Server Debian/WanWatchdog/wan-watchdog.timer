@@ -1,0 +1,12 @@
+[Unit]
+Description=Timer del WAN watchdog (ogni 60 s)
+
+[Timer]
+Unit=wan-watchdog.service
+OnBootSec=90
+OnUnitActiveSec=60
+AccuracySec=2
+RandomizedDelaySec=0
+
+[Install]
+WantedBy=timers.target

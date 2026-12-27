@@ -1,0 +1,12 @@
+[Unit]
+Description=Abilita Wake-on-LAN (magic packet) su enp2s0
+After=network.target systemd-networkd.service
+ConditionPathExists=/sys/class/net/enp2s0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/ethtool -s enp2s0 wol g
+
+[Install]
+WantedBy=multi-user.target

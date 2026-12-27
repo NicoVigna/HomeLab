@@ -1,0 +1,7 @@
+# Drop-in: Wake-on-LAN magic packet su enp2s0 (aggiunto 2026-11-19)
+# Sopravvive a `netplan apply` / rigenerazione del link da parte di systemd-networkd.
+network:
+  version: 2
+  ethernets:
+    enp2s0:
+      wakeonlan: true

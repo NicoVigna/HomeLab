@@ -1,0 +1,63 @@
+# Local secrets and environment files
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+secret
+*.secret
+
+# Private keys, SSH credentials and TLS certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+id_ed25519
+id_ed25519.*
+id_rsa
+id_rsa.*
+known_hosts
+authorized_keys
+
+# Databases, backups, logs and exported container images
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.sql.gz
+*.dump
+*.log
+*.tar
+*.tar.gz
+
+# Runtime data created by containers and host services
+**/data/
+**/letsencrypt/
+**/work/
+**/conf/
+**/config/
+**/hermes-data/
+**/secrets/
+**/ssh/
+**/immich-db/
+**/library/
+**/postgres/
+**/pgdata/
+**/model-cache/
+**/wiki/
+**/pending/
+**/state/
+Server Debian/HomelabDashboard/bin/
+AdGuardHome.yaml
+wg*.conf
+wg*.json
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

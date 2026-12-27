@@ -1,0 +1,15 @@
+services:
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      # Forza l'uso di una versione API supportata dai Docker Engine recenti
+      - DOCKER_API_VERSION=1.40
+      # Controlla gli aggiornamenti ogni giorno alle 04:00 UTC (senza TZ impostato:
+      # corrisponde alle 05:00 CET / 06:00 CEST in ora italiana)
+      - WATCHTOWER_SCHEDULE=0 0 4 * * *
+      # Rimuove le vecchie immagini dopo l'aggiornamento
+      - WATCHTOWER_CLEANUP=true

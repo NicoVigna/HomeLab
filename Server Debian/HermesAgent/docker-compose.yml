@@ -1,0 +1,21 @@
+# Percorsi sanitizzati: /home/user sostituisce l'utente reale dell'host.
+services:
+  hermes-agent:
+    image: nousresearch/hermes-agent:latest
+    container_name: hermes-agent
+    restart: unless-stopped
+    command: ["gateway", "run"]
+    # Dashboard/gateway legata all'interfaccia LAN del Server Debian (raggiungibile
+    # in chiaro da 192.168.1.0/24; necessario finché NPM fa proxy sull'IP host).
+    ports:
+      - "192.168.1.40:9119:9119"
+    volumes:
+      # accesso ai compose dei servizi dell'host
+      - /home/user/docker:/home/user/docker
+      - ./hermes-data:/opt/data
+      - /var/run/docker.sock:/var/run/docker.sock:rw
+    environment:
+      - HERMES_UID=1000
+      - HERMES_GID=1000
+      - HERMES_DASHBOARD=1
+      - HERMES_DASHBOARD_PORT=9119
